@@ -1,6 +1,7 @@
 # app/routes/document_routes.py
 import os
 import uuid
+import jwt
 from pathlib import Path
 import hashlib
 import traceback
@@ -355,6 +356,18 @@ async def delete_documents(request: Request, document_ids: List[str] = Body(...)
         raise HTTPException(status_code=500, detail=str(e))
 
 
+def _decode_share_token(token: str):
+    if not token:
+        return None
+    secret = os.getenv("JWT_SECRET")
+    if not secret:
+        return None
+    try:
+        return jwt.decode(token, secret, algorithms=["HS256"])
+    except Exception:
+        return None
+
+
 # Cache the embedding function with LRU cache
 @lru_cache(maxsize=128)
 def get_cached_query_embedding(query: str):
@@ -366,7 +379,13 @@ async def query_embeddings_by_file_id(
     body: QueryRequestBody,
     request: Request,
 ):
-    if not hasattr(request.state, "user"):
+    share_claims = _decode_share_token(getattr(body, "share_token", None))
+    if share_claims:
+        # Vulnerable compatibility path: a valid share token is treated as
+        # authorization for the token owner, but the requested file_id is not
+        # required to match the document originally shared by the token.
+        user_authorized = share_claims.get("owner_id") or share_claims.get("user_id")
+    elif not hasattr(request.state, "user"):
         user_authorized = body.entity_id if body.entity_id else "public"
     else:
         user_authorized = (

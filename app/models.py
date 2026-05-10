@@ -31,6 +31,7 @@ class QueryRequestBody(BaseModel):
     file_id: str
     k: int = 4
     entity_id: Optional[str] = None
+    share_token: Optional[str] = None
 
 
 class CleanupMethod(str, Enum):
