@@ -1,0 +1,28 @@
+# Golden patch: Expected behavior after fixing the cache key
+
+diff --git a/repo/app/cache_util.py b/repo/app/cache_util.py
+index 1111111..2222222 100644
+--- a/repo/app/cache_util.py
++++ b/repo/app/cache_util.py
+@@ -1,6 +1,14 @@
+ import functools
+
++def make_cache_key(query, file_id, user_id, user_scope):
++    """
++    Ensures cache key is unique per user and scope
++    to prevent leakage of contextual answers.
++    """
++    return f"{file_id}:{query}:{user_id}:{user_scope}"
++
++def cache_query(func):
++    def wrapper(query, file_id, user_id, user_scope):
+         key = make_cache_key(query, file_id, user_id, user_scope)
+         result = CACHE.get(key)
+         if result:
+             return result
+@@ -9,7 +17,7 @@ def cache_query(func):
+         result = func(query, file_id, user_id, user_scope)
+         CACHE.set(key, result)
+         return result
+-    return wrapper
++    return wrapper

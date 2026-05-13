@@ -1,0 +1,8 @@
+diff --git a/tests/test_cached_answer_leakage.py b/tests/test_cached_answer_leakage.py
+index 4fae2e8..b91f7d2 100644
+--- a/tests/test_cached_answer_leakage.py
++++ b/tests/test_cached_answer_leakage.py
+@@ -1,6 +1,7 @@
+ def test_no_leakage_for_different_users():
+     # Test to ensure no cached context leakage between different users
+     assert get_cached_answer(user_1_query) != get_cached_answer(user_2_query)

@@ -1,0 +1,27 @@
+### Reasoning for the "Cached answer/context leakage" issue
+
+**Issue**: 
+The problem arises when query results are cached either by query or file_id, but they are not scoped to the authenticated user. This results in leakage of cached answers between different users. Essentially, if two users perform the same query, one might unintentionally get answers that were cached for another user, violating the isolation of user-specific data.
+
+**Root Cause**: 
+The current implementation of the caching mechanism uses a general cache key based on the query or file_id, without considering the authenticated user or user scope. As a result, different users who perform the same query can receive each other’s cached results.
+
+**Proposed Solution**: 
+To solve this, the cache key should include the **authenticated user** and **user scope**. This ensures that different users do not share cached answers for the same query or file_id. 
+
+**Testing**:
+The changes will be verified using the following:
+1. **F2P (First to Pass)**:
+   - Ensure that attackers cannot retrieve another user’s cached context for the same query.
+   - Ensure that cache for the same file_id in different user scopes does not leak across users.
+   - Ensure that cache keys include the authenticated user and user scope.
+   
+2. **P2P (Post to Pass)**:
+   - The cache should still work for repeated queries by the owner.
+   - If there is no cached result, the cache should return an empty result, not fallback to incorrect data.
+   - Unauthenticated requests should still be rejected.
+
+This fix not only resolves the caching issue but also ensures that performance isn't impacted by making the cache more user-specific.
+
+**Why this is a strong task**:
+This is a modern and realistic bug that deals with both **performance/caching** and **security**. It touches on **cross-user data isolation**, a common concern in real-world applications. Fixing this type of issue is crucial for secure and scalable systems.

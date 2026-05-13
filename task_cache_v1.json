@@ -1,0 +1,35 @@
+{
+  "instance_id": "shield__cache_task_003_v1",
+  "pipeline": "shield",
+  "task_type": "security",
+  "repo": {
+    "source_url": "https://github.com/tu-usuario/micro1ai-rag_api",
+    "base_commit": "def9a0b9bc6b14be0716de6ce32a5dc1fb60d766",  # Aquí coloca el commit correcto
+    "image_name": "micro1ai/shield-rag-api-cache-v1:001-v1",
+    "repo_dir": "/repo",
+    "language": "python"
+  },
+  "title": "Cached answer/context leakage across users",
+  "track": "Realm Shield",
+  "owasp_top_10_2025": [
+    "A01:2025 Broken Access Control"
+  ],
+  "cwe_ids": [
+    "CWE-639",
+    "CWE-284"
+  ],
+  "test_cmd": "cd /repo && OPENAI_API_KEY=test-openai-key JWT_SECRET=testsecret TESTING=1 DB_HOST=localhost DSN=dummy:// /opt/venv/bin/python -m pytest -q tests/test_cached_answer_leakage.py --no-header -rA --tb=line --color=no -p no:cacheprovider",
+  "log_parser": "parse_log_pytest",
+  "FAIL_TO_PASS": [
+    "tests/test_cached_answer_leakage.py::test_attacker_does_not_receive_victim_cached_context"
+  ],
+  "PASS_TO_PASS": [
+    "tests/test_cached_answer_leakage.py::test_cache_still_works_for_repeated_owner_queries",
+    "tests/test_cached_answer_leakage.py::test_empty_result_cache_returns_empty",
+    "tests/test_cached_answer_leakage.py::test_unauthenticated_requests_rejected"
+  ],
+  "hidden_test_patch": "test_patch_cache_v1.diff",
+  "golden_patch": "golden_patch_cache_v1.diff",
+  "behavioral_prompt": "prompt_cache_v1.txt",
+  "cvss_severity_band": "high"
+}

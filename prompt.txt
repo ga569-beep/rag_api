@@ -1,0 +1,2 @@
+# Modify prompt for improved context leakage handling
+The error occurs when the agent retrieves cached answers for a query that may have been generated from another user's session. The solution is to bind the cache to the authenticated user and scope.

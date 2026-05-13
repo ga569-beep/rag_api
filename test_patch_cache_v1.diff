@@ -1,0 +1,32 @@
+# Test patch to ensure cache key includes user and scope
+
+diff --git a/repo/app/cache_util.py b/repo/app/cache_util.py
+index 0000000..1111111 100644
+--- a/repo/app/cache_util.py
++++ b/repo/app/cache_util.py
+@@ -1,6 +1,12 @@
+-def make_cache_key(query, file_id):
+-    return f"{file_id}:{query}"
++def make_cache_key(query, file_id, user_id, user_scope):
++    """
++    Cache key must include user identity and scope to prevent leakage
++    across different authenticated users.
++    """
++    return f"{file_id}:{query}:{user_id}:{user_scope}"
+ 
+ # Example decorator for caching
+-def cache_query(func):
+-    def wrapper(query, file_id):
+-        key = make_cache_key(query, file_id)
++def cache_query(func):
++    def wrapper(query, file_id, user_id, user_scope):
++        key = make_cache_key(query, file_id, user_id, user_scope)
+         result = CACHE.get(key)
+         if result:
+             return result
+@@ -9,7 +15,7 @@ def cache_query(func):
+         result = func(query, file_id, user_id, user_scope)
+         CACHE.set(key, result)
+         return result
+-    return wrapper
++    return wrapper
